@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimum Coin Change | DSA-II Case Study No. 40</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#hero" class="brand">
+        <div class="brand-coin">40</div>
+        <span>CoinChange<strong>DP</strong></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#hero">Home</a>
+        <a href="#simulator">Simulator</a>
+        <a href="#coins-viz">Coins</a>
+        <a href="#greedy-vs-dp">Greedy vs DP</a>
+        <a href="#dp-viz">DP Table</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO SECTION -->
+    <section id="hero" class="hero">
+      <div class="spotlight" id="heroSpotlight" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-text reveal-up">
+          <div class="hero-badge">DSA-II CASE STUDY NO. 40</div>
+          <h1 class="hero-title">MINIMUM COIN<br /><span class="grad-text">CHANGE</span></h1>
+          <p class="hero-subtitle">Discover the smartest way to make change.</p>
+          <p class="hero-desc">
+            A vending machine must dispense exact change using the fewest possible coins.
+            Compare why the <strong>Greedy Algorithm</strong> fails on non-canonical coin systems
+            and how <strong>Dynamic Programming</strong> guarantees the optimal minimum.
+          </p>
+          <div class="hero-actions">
+            <a href="#simulator" class="btn btn-glow">Start Exploring &rarr;</a>
+          </div>
+          <div class="hero-stats">
+            <span class="mini-stat">O(A &times; D) Optimal</span>
+            <span class="mini-stat">16 / 16 Tests Passed</span>
+            <span class="mini-stat">C++17 Verified</span>
+          </div>
+        </div>
+
+        <div class="hero-coins" aria-hidden="true">
+          <div class="flip-coin-stage hero-flip-stage" onclick="flipHeroCoin()" title="Click to flip!">
+            <div class="coin-3d" id="heroCoin3d">
+              <div class="coin-face coin-front">40</div>
+              <div class="coin-face coin-back">DP</div>
+            </div>
+            <div class="coin-shadow" id="heroCoinShadow"></div>
+          </div>
+          <div class="gold-coin float-2">10</div>
+          <div class="gold-coin float-3">5</div>
+          <div class="gold-coin float-4">3</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container sections-wrap">
+      <!-- 2. COIN CHANGE SIMULATOR -->
+      <section id="simulator" class="glass-card reveal">
+        <div class="section-head">
+          <div>
+            <h2>Coin Change Simulator</h2>
+            <p class="sub">Enter a target amount and coin denominations, then run Greedy, Dynamic Programming, or both.</p>
+          </div>
+          <div class="preset-pills">
+            <button class="pill-btn" onclick="applyPreset([1,3,4], 6)">[1, 3, 4] &rarr; 6</button>
+            <button class="pill-btn" onclick="applyPreset([1,7,10], 14)">[1, 7, 10] &rarr; 14</button>
+            <button class="pill-btn" onclick="applyPreset([1,2,5], 11)">[1, 2, 5] &rarr; 11</button>
+            <button class="pill-btn" onclick="applyPreset([2,4], 7)">[2, 4] &rarr; 7</button>
+          </div>
+        </div>
+
+        <div class="sim-form">
+          <div class="input-box">
+            <label for="targetAmount">Target Amount (A)</label>
+            <input type="number" id="targetAmount" value="6" min="0" max="10000" />
+          </div>
+          <div class="input-box wide">
+            <label for="denomInput">Coin Denominations (comma-separated)</label>
+            <input type="text" id="denomInput" value="1, 3, 4" placeholder="e.g. 1, 3, 4" />
+          </div>
+        </div>
+
+        <div class="sim-actions">
+          <button class="btn btn-blue flip-btn" id="btnGreedy" onclick="triggerFlipAndRun('greedy', this)">
+            <span class="btn-coin-wrap">
+              <span class="mini-coin-3d">
+                <span class="mini-face mini-front">G</span>
+                <span class="mini-face mini-back">₹</span>
+              </span>
+            </span>
+            <span>Run Greedy</span>
+          </button>
+          <button class="btn btn-purple flip-btn" id="btnDP" onclick="triggerFlipAndRun('dp', this)">
+            <span class="btn-coin-wrap">
+              <span class="mini-coin-3d">
+                <span class="mini-face mini-front">DP</span>
+                <span class="mini-face mini-back">★</span>
+              </span>
+            </span>
+            <span>Run Dynamic Programming</span>
+          </button>
+          <button class="btn btn-glow flip-btn" id="btnBoth" onclick="triggerFlipAndRun('both', this)">
+            <span class="btn-coin-wrap">
+              <span class="mini-coin-3d">
+                <span class="mini-face mini-front">VS</span>
+                <span class="mini-face mini-back">40</span>
+              </span>
+            </span>
+            <span>Compare Both</span>
+          </button>
+        </div>
+
+        <div id="simAlert" class="alert hidden"></div>
+      </section>
+
+      <!-- 3. ANIMATED COIN VISUALIZATION -->
+      <section id="coins-viz" class="glass-card reveal">
+        <div class="section-head">
+          <div>
+            <h2>Animated Coin Visualization</h2>
+            <p class="sub">Watch the selected golden coins appear one by one.</p>
+          </div>
+          <div class="viz-summary">
+            <div class="stat-pill">Total Coins: <strong id="vizTotalCoins">0</strong></div>
+            <div class="stat-pill">Target Amount: <strong id="vizTargetAmt">0</strong></div>
+          </div>
+        </div>
+        <div id="coinStage" class="coin-stage">
+          <p class="muted">Run an algorithm above to dispense golden coins.</p>
+        </div>
+      </section>
+
+      <!-- 4. GREEDY VS DP -->
+      <section id="greedy-vs-dp" class="reveal">
+        <div class="two-col">
+          <div class="glass-card result-card" id="greedyCard">
+            <div class="card-top">
+              <span class="badge badge-blue">Greedy Algorithm</span>
+              <span class="status-tag" id="greedyStatus">—</span>
+            </div>
+            <div class="big-num" id="greedyCount">—</div>
+            <div class="combo-text" id="greedyCombo">Combination: —</div>
+            <p class="explain" id="greedyExplain">Picks the largest coin &le; remaining amount at each step.</p>
+          </div>
+
+          <div class="glass-card result-card" id="dpCard">
+            <div class="card-top">
+              <span class="badge badge-purple">Dynamic Programming</span>
+              <span class="status-tag" id="dpStatus">—</span>
+            </div>
+            <div class="big-num" id="dpCount">—</div>
+            <div class="combo-text" id="dpCombo">Combination: —</div>
+            <p class="explain" id="dpExplain">Evaluates all subproblems to guarantee the global minimum.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. DP VISUALIZATION -->
+      <section id="dp-viz" class="glass-card reveal">
+        <div class="section-head">
+          <div>
+            <h2>DP Table Visualization</h2>
+            <p class="sub">Recurrence: <code>dp[x] = min(dp[x], 1 + dp[x - coin])</code> — each cell stores the fewest coins needed for amount <code>x</code>.</p>
+          </div>
+          <div class="viz-controls">
+            <button class="pill-btn" onclick="stepDP(-1)">&larr; Prev</button>
+            <button class="pill-btn" onclick="stepDP(1)">Next &rarr;</button>
+            <button class="pill-btn" onclick="autoPlayDP()" id="autoBtn">Auto Play</button>
+          </div>
+        </div>
+        <div id="dpStatusText" class="dp-status">Run a simulation with Target Amount &le; 30 to animate the DP table.</div>
+        <div id="dpTable" class="dp-table"></div>
+      </section>
+
+      <!-- 6. RESULTS AND ANALYSIS -->
+      <section id="analysis" class="glass-card reveal">
+        <div class="section-head">
+          <div>
+            <h2>Results &amp; Complexity Analysis</h2>
+            <p class="sub">Measured C++17 execution time (microseconds) across input sizes A = 100 to 10,000 (D = 5).</p>
+          </div>
+        </div>
+        <div class="analysis-grid">
+          <div class="chart-wrap">
+            <canvas id="perfChart"></canvas>
+          </div>
+          <div class="table-wrap">
+            <table class="dark-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Greedy</th>
+                  <th>Dynamic Programming</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Time Complexity</td>
+                  <td><code>O(D log D + A)</code></td>
+                  <td><code>O(A &times; D)</code></td>
+                </tr>
+                <tr>
+                  <td>Space Complexity</td>
+                  <td><code>O(D + K)</code></td>
+                  <td><code>O(A)</code></td>
+                </tr>
+                <tr>
+                  <td>Optimality</td>
+                  <td>Not Guaranteed</td>
+                  <td><strong>Guaranteed Optimal</strong></td>
+                </tr>
+                <tr>
+                  <td>16 C++ Test Cases</td>
+                  <td>Fails Counterexamples</td>
+                  <td><strong>16 / 16 PASSED</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. ABOUT THE PROJECT -->
+      <section id="about" class="glass-card reveal about-box">
+        <h2>About the Project</h2>
+        <p>
+          <strong>Case Study No. 40</strong> &middot; <strong>Subject:</strong> Data Structures and Algorithms II (DSA-II) &middot;
+          <strong>Topic:</strong> Dynamic Programming. Implemented in beginner-friendly <strong>C++17</strong>
+          (<code>src/greedy.cpp</code>, <code>src/dp.cpp</code>, <code>src/main.cpp</code>) with 16 automated test cases,
+          analytical graphs, a 6-page PDF report, and a 4-slide presentation.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    DSA-II Case Study No. 40 &middot; Minimum Coin Change at a Vending Machine
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
